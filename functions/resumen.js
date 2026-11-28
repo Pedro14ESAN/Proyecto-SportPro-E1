@@ -7,7 +7,7 @@
 
 const crypto = require("node:crypto");
 
-const CODIGOS_CONTROL = new Set(["INICIO", "FIN"]);
+const CODIGOS_CONTROL = new Set(["INICIO", "INICIO_AUTOMATICO", "FIN"]);
 const MINIMO_EVENTOS_JUEGO = 2;
 
 // Solo eventos válidos: sin anulados; el documento ya es la versión vigente.

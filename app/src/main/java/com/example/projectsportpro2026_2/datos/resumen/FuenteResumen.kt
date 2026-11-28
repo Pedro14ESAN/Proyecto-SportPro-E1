@@ -25,7 +25,8 @@ object FuenteResumen {
     // Mínimo de eventos de juego (sin contar INICIO/FIN) para un resumen fiable
     const val MINIMO_EVENTOS_JUEGO = 2
 
-    private val CODIGOS_CONTROL = setOf("INICIO", "FIN")
+    // Mismo conjunto que CODIGOS_CONTROL en functions/resumen.js
+    private val CODIGOS_CONTROL = setOf("INICIO", "INICIO_AUTOMATICO", "FIN")
 
     fun eventosValidos(eventos: List<EventoPartido>): List<EventoPartido> =
         eventos
