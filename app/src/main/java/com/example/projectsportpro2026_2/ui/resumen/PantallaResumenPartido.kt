@@ -77,6 +77,7 @@ import com.example.projectsportpro2026_2.datos.modelo.resumen.OrigenResumen
 import com.example.projectsportpro2026_2.datos.modelo.resumen.ResumenPartido
 import com.example.projectsportpro2026_2.datos.modelo.resumen.TipoVersionResumen
 import com.example.projectsportpro2026_2.datos.modelo.resumen.VersionResumen
+import com.example.projectsportpro2026_2.datos.resumen.FuenteResumen
 import com.example.projectsportpro2026_2.ui.comun.CabeceraSportPro
 import com.example.projectsportpro2026_2.ui.comun.EtiquetaGris
 import com.example.projectsportpro2026_2.ui.comun.EtiquetaGrisFondo
@@ -477,7 +478,7 @@ fun PantallaResumenPartido(
 private fun BloqueGenerar(estado: EstadoResumenPartido, onGenerar: () -> Unit) {
     val contexto = estado.contexto ?: return
     val finalizado = contexto.partido.estado == EstadoPartido.FINALIZADO
-    val juego = estado.eventosValidos.count { it.codigoTipoEvento != "INICIO" && it.codigoTipoEvento != "FIN" }
+    val juego = FuenteResumen.eventosDeJuego(estado.eventosValidos).size
 
     TarjetaBlanca {
         Text("Genera el borrador con IA", color = SportProNavy, fontFamily = FamiliaTitulos,
@@ -495,6 +496,15 @@ private fun BloqueGenerar(estado: EstadoResumenPartido, onGenerar: () -> Unit) {
                 Icon(Icons.Rounded.WarningAmber, contentDescription = null, tint = SportProRojo, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
                 Text("Hay eventos pendientes de sincronizar: espera la sincronización.",
+                    color = SportProRojo, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            }
+        }
+        if (!finalizado) {
+            Spacer(Modifier.height(8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.WarningAmber, contentDescription = null, tint = SportProRojo, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Finaliza el partido (evento Fin en Partido en vivo o botón Finalizar en el detalle) para generar el resumen.",
                     color = SportProRojo, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             }
         }

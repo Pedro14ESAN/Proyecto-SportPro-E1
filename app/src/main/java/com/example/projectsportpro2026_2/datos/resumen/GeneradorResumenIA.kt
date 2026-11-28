@@ -5,8 +5,10 @@ import com.example.projectsportpro2026_2.datos.modelo.evento.EventoPartido
 import com.example.projectsportpro2026_2.datos.modelo.partido.Partido
 import com.google.firebase.Firebase
 import com.google.firebase.ai.ai
+import com.google.firebase.ai.type.FinishReason
 import com.google.firebase.ai.type.GenerativeBackend
 import com.google.firebase.ai.type.RequestOptions
+import com.google.firebase.ai.type.ResponseStoppedException
 import com.google.firebase.ai.type.content
 import com.google.firebase.ai.type.generationConfig
 import android.util.Log
@@ -36,7 +38,7 @@ object GeneradorResumenIA {
 
     // Se prueban en orden; el alias "latest" sigue al modelo Flash vigente.
     // (gemini-2.5-flash ya no está disponible para proyectos nuevos)
-    val MODELOS = listOf("gemini-3.8-flash", "gemini-flash-latest")
+    val MODELOS = listOf("gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-flash-latest")
 
     const val INSTRUCCIONES = """Eres el redactor de resúmenes de partidos de fútbol formativo de la app SportPro.
 Escribes en español neutro, en tono sobrio y respetuoso: muchos jugadores son menores de edad.
@@ -134,14 +136,26 @@ Escribe solo el resumen, sin títulos adicionales ni comentarios sobre estas reg
                         generationConfig = generationConfig {
                             // Baja creatividad: narrar, no inventar
                             temperature = 0.2f
-                            maxOutputTokens = 2048
+                            // Los modelos con razonamiento gastan tokens pensando;
+                            // con poco margen la respuesta sale vacía o cortada
+                            maxOutputTokens = 8192
                         },
                         systemInstruction = content { text(INSTRUCCIONES) },
                         // Los modelos con razonamiento pueden tardar más de 30 s
                         requestOptions = RequestOptions(timeoutInMillis = 120_000L)
                     )
 
-                val texto = modelo.generateContent(mensaje).text?.trim().orEmpty()
+                // El SDK lanza ResponseStoppedException si finishReason != STOP
+                val respuesta = try {
+                    modelo.generateContent(mensaje)
+                } catch (e: ResponseStoppedException) {
+                    val agotoTokens = e.response.candidates.firstOrNull()?.finishReason == FinishReason.MAX_TOKENS
+                    if (agotoTokens && e.response.text.isNullOrBlank()) {
+                        throw IllegalStateException("La IA se quedó sin espacio para responder", e)
+                    }
+                    throw e
+                }
+                val texto = respuesta.text?.trim().orEmpty()
                 if (texto.isBlank()) {
                     throw IllegalStateException("La IA devolvió una respuesta vacía")
                 }

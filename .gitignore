@@ -24,3 +24,5 @@ captures/
 # Cloud Functions
 functions/node_modules/
 .firebase/
+# Diseño local (no subir)
+docs/diseno/
